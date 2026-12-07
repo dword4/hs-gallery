@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+
+{% if pending_users %}
+  <div class="flash">
+    {{ pending_users }} account(s) are waiting for approval &mdash;
+    <a href="{{ url_for('admin.users') }}">review them</a>.
+  </div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><span class="n">{{ gallery_count }}</span> galleries</div>
+  <div class="stat"><span class="n">{{ photo_count }}</span> photos</div>
+  <div class="stat"><span class="n">{{ user_count }}</span> users</div>
+  <div class="stat"><span class="n">{{ pending }}</span> photos awaiting review</div>
+  <div class="stat"><span class="n">{{ pending_users }}</span> accounts awaiting approval</div>
+</div>
+
+<div class="panel" style="margin-top:1.25rem">
+  <p>
+    Uploads are currently
+    <strong>{{ 'open to everyone' if settings.upload_mode == 'open' else 'restricted to signed-in users' }}</strong>
+    and new uploads are
+    <strong>{{ 'held for admin review' if settings.approval_mode == 'review' else 'published immediately' }}</strong>.
+  </p>
+  <p>
+    New accounts
+    <strong>{{ 'need your approval before they can sign in' if settings.require_account_approval == '1'
+              else 'are usable as soon as they are registered' }}</strong>.
+  </p>
+  <p><a href="{{ url_for('admin.settings') }}">Change these settings</a></p>
+</div>
+{% endblock %}

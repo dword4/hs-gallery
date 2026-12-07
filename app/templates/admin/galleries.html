@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}All galleries{% endblock %}
+{% block content %}
+<h1>All galleries</h1>
+{% include "admin/_nav.html" %}
+
+<div class="panel">
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Visibility</th><th>Owner</th><th>Photos</th><th>Pending</th><th>Guest uploads</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for gallery in galleries %}
+      <tr>
+        <td><a href="{{ url_for('galleries.gallery', slug=gallery.slug) }}">{{ gallery.name }}</a></td>
+        <td>{{ gallery.visibility_label }}</td>
+        <td>{{ gallery.owner.username if gallery.owner else '—' }}</td>
+        <td>{{ gallery.photos.filter_by(status='approved').count() }}</td>
+        <td>{{ gallery.photos.filter_by(status='pending').count() }}</td>
+        <td>{{ 'yes (reviewed)' if gallery.allow_anonymous_uploads else '—' }}</td>
+        <td style="text-align:right">
+          <a href="{{ url_for('galleries.edit', slug=gallery.slug) }}">settings</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td class="muted" colspan="7">No galleries yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

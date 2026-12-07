@@ -1,0 +1,20 @@
+services:
+  gallery:
+    build: .
+    image: hs-gallery
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional. Without one, a key is generated once and kept in the volume.
+      # SECRET_KEY: change-me
+      MAX_UPLOAD_MB: "25"
+      # Only used when the database is first created.
+      DEFAULT_ADMIN_USERNAME: admin
+      DEFAULT_ADMIN_PASSWORD: admin
+    volumes:
+      - gallery-data:/data
+
+volumes:
+  gallery-data:
+    name: hs-gallery-data

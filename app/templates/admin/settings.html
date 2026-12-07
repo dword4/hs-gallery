@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Site settings{% endblock %}
+{% block content %}
+<h1>Site settings</h1>
+{% include "admin/_nav.html" %}
+
+<div class="panel">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="site_title">Site title</label>
+    <input id="site_title" type="text" name="site_title" value="{{ current.site_title }}">
+
+    <h2>Who may upload</h2>
+    {% for value, label in upload_modes.items() %}
+      <label class="checkbox">
+        <input type="radio" name="upload_mode" value="{{ value }}"
+               {{ 'checked' if current.upload_mode == value }}> {{ label }}
+      </label>
+    {% endfor %}
+
+    <h2>Approval of new uploads</h2>
+    {% for value, label in approval_modes.items() %}
+      <label class="checkbox">
+        <input type="radio" name="approval_mode" value="{{ value }}"
+               {{ 'checked' if current.approval_mode == value }}> {{ label }}
+      </label>
+    {% endfor %}
+    <p class="muted" style="font-size:.85rem">
+      Uploads by a gallery's owner or an admin are always published immediately.
+    </p>
+
+    <h2>Accounts</h2>
+    <label class="checkbox">
+      <input type="checkbox" name="allow_registration"
+             {{ 'checked' if current.allow_registration == '1' }}> Visitors may register their own accounts
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" name="require_account_approval"
+             {{ 'checked' if current.require_account_approval == '1' }}>
+      New accounts need admin approval before they can sign in
+    </label>
+    <p class="muted" style="font-size:.85rem">
+      Approve accounts on the <a href="{{ url_for('admin.users') }}">users page</a>.
+      Accounts you create yourself are approved automatically.
+    </p>
+
+    <p style="margin-top:1.25rem"><button type="submit">Save settings</button></p>
+  </form>
+</div>
+{% endblock %}

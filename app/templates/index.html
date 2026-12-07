@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="spread">
+  <div>
+    <h1>Galleries</h1>
+    <p class="muted">
+      {% if galleries %}{{ galleries|length }} gallery(ies) available to you.
+      {% else %}No galleries yet.{% endif %}
+    </p>
+  </div>
+  {% if is_approved() %}
+    <a class="btn" href="{{ url_for('galleries.create') }}">New gallery</a>
+  {% endif %}
+</div>
+
+{% if not galleries %}
+  <div class="panel">
+    <p>There is nothing here yet.
+    {% if is_approved() %}
+      <a href="{{ url_for('galleries.create') }}">Create the first gallery</a>.
+    {% elif not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.login') }}">Sign in</a> to create one.
+    {% endif %}
+    </p>
+  </div>
+{% endif %}
+
+<div class="grid">
+  {% for gallery in galleries %}
+    <div class="card">
+      <a class="thumb" href="{{ url_for('galleries.gallery', slug=gallery.slug) }}">
+        {% if previews.get(gallery.id) %}
+          <img src="{{ url_for('galleries.photo_thumb', photo_id=previews[gallery.id].id) }}" alt="">
+        {% elif gallery.visibility == Gallery.PASSWORD and not can_manage(gallery) %}
+          &#128274; locked
+        {% else %}
+          no photos
+        {% endif %}
+      </a>
+      <div class="body">
+        <h3>
+          <a href="{{ url_for('galleries.gallery', slug=gallery.slug) }}">{{ gallery.name }}</a>
+        </h3>
+        <div class="muted" style="font-size:.85rem">
+          {{ counts.get(gallery.id, 0) }} photo(s)
+          <span class="badge">{{ gallery.visibility_label }}</span>
+        </div>
+        {% if gallery.description %}
+          <p class="muted" style="font-size:.9rem">{{ gallery.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

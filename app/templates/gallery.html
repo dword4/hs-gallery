@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ gallery.name }} &middot; {{ settings.site_title }}{% endblock %}
+{% block content %}
+<div class="spread">
+  <div>
+    <h1>{{ gallery.name }} <span class="badge">{{ gallery.visibility_label }}</span></h1>
+    {% if gallery.description %}<p class="muted">{{ gallery.description }}</p>{% endif %}
+    <p class="muted" style="font-size:.85rem">
+      {{ photos|length }} photo(s)
+      {% if gallery.owner %}&middot; owner {{ gallery.owner.username }}{% endif %}
+      {% if pending %}&middot; {{ pending }} awaiting review{% endif %}
+    </p>
+  </div>
+  <div class="row">
+    {% if can_upload(gallery) %}
+      <a class="btn" href="{{ url_for('galleries.upload', slug=gallery.slug) }}">Upload photos</a>
+    {% endif %}
+    {% if can_manage(gallery) %}
+      <a class="btn secondary" href="{{ url_for('galleries.edit', slug=gallery.slug) }}">Settings</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if not photos %}
+  <div class="panel"><p>No photos in this gallery yet.</p></div>
+{% endif %}
+
+<div class="grid">
+  {% for photo in photos %}
+    <div class="card">
+      <a class="thumb" href="{{ url_for('galleries.photo', photo_id=photo.id) }}">
+        <img src="{{ url_for('galleries.photo_thumb', photo_id=photo.id) }}"
+             alt="{{ photo.title or photo.original_name }}">
+      </a>
+      <div class="body">
+        <div style="font-size:.9rem">
+          {{ photo.title or photo.original_name }}
+          {% if photo.status != 'approved' %}
+            <span class="badge {{ photo.status }}">{{ photo.status }}</span>
+          {% endif %}
+        </div>
+        <div class="muted" style="font-size:.8rem">by {{ photo.credit }}</div>
+        {% if can_manage(gallery) and photo.status == 'pending' %}
+          <form method="post" action="{{ url_for('galleries.photo_moderate', photo_id=photo.id) }}"
+                class="row" style="margin-top:.5rem">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button name="decision" value="approve">Approve</button>
+            <button class="secondary" name="decision" value="reject">Reject</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

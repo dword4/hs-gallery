@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Upload &middot; {{ gallery.name }}{% endblock %}
+{% block content %}
+<h1>Upload to {{ gallery.name }}</h1>
+{% if review %}
+  <div class="flash">Uploads here are reviewed by an admin before they appear on the site.</div>
+{% endif %}
+<div class="panel">
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="photos">Images</label>
+    <input id="photos" type="file" name="photos" accept="image/*" multiple required>
+    <p class="muted" style="font-size:.85rem" id="file-hint">
+      Select as many images as you like &mdash; they all upload in one go.
+    </p>
+
+    <div id="single-fields">
+      <label for="title">Title <span class="muted">(optional)</span></label>
+      <input id="title" type="text" name="title" maxlength="200">
+
+      <label for="description">Description <span class="muted">(optional)</span></label>
+      <textarea id="description" name="description"></textarea>
+    </div>
+    <p class="muted" style="font-size:.85rem" id="multi-note" hidden>
+      Uploading several images at once, so each one keeps its file name as its title.
+      You can edit them individually afterwards.
+    </p>
+
+    {% if not current_user.is_authenticated %}
+      <label for="uploader_name">Your name <span class="muted">(optional)</span></label>
+      <input id="uploader_name" type="text" name="uploader_name" maxlength="64">
+    {% endif %}
+
+    <p class="row">
+      <button type="submit">Upload</button>
+      <a class="btn secondary" href="{{ url_for('galleries.gallery', slug=gallery.slug) }}">Cancel</a>
+    </p>
+  </form>
+</div>
+
+<script>
+  // Title and description apply to a single image only; hide them for a batch.
+  const input = document.getElementById('photos');
+  const single = document.getElementById('single-fields');
+  const multi = document.getElementById('multi-note');
+  const hint = document.getElementById('file-hint');
+  input.addEventListener('change', () => {
+    const n = input.files.length;
+    const batch = n > 1;
+    single.hidden = batch;
+    multi.hidden = !batch;
+    hint.textContent = n
+      ? n + (n === 1 ? ' image selected.' : ' images selected.')
+      : 'Select as many images as you like — they all upload in one go.';
+  });
+</script>
+{% endblock %}

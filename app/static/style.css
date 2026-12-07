@@ -1,0 +1,118 @@
+:root {
+  --bg: #14161a;
+  --panel: #1d2026;
+  --panel-2: #262a32;
+  --text: #e8eaed;
+  --muted: #9aa3ad;
+  --accent: #5b9cf3;
+  --danger: #e2585d;
+  --ok: #4fb477;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: .9rem 1.5rem;
+  background: var(--panel); border-bottom: 1px solid #000;
+}
+.brand { font-size: 1.2rem; font-weight: 600; color: var(--text); }
+.topbar nav { display: flex; align-items: center; gap: 1rem; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+footer {
+  max-width: 1100px; margin: 2rem auto; padding: 1rem 1.5rem;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+  color: var(--muted); font-size: .85rem; border-top: 1px solid var(--panel-2);
+}
+
+h1, h2, h3 { line-height: 1.25; }
+.muted { color: var(--muted); }
+.row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.spread { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.inline { display: inline; }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--panel-2);
+  border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem;
+}
+
+.flashes { list-style: none; padding: 0; margin: 0 0 1rem; }
+.flash {
+  padding: .7rem 1rem; border-radius: var(--radius); margin-bottom: .5rem;
+  background: var(--panel-2); border-left: 4px solid var(--accent);
+}
+.flash.error { border-left-color: var(--danger); }
+.flash.success { border-left-color: var(--ok); }
+
+label { display: block; margin: .75rem 0 .25rem; font-size: .9rem; color: var(--muted); }
+input[type=text], input[type=password], input[type=file], textarea, select {
+  width: 100%; padding: .6rem .7rem; border-radius: 8px;
+  border: 1px solid #39404a; background: var(--panel-2); color: var(--text);
+}
+textarea { min-height: 5rem; resize: vertical; }
+.checkbox { display: flex; align-items: center; gap: .5rem; color: var(--text); }
+.checkbox input { width: auto; }
+
+button, .btn {
+  display: inline-block; cursor: pointer; padding: .55rem 1rem; border: 0;
+  border-radius: 8px; background: var(--accent); color: #0d1117;
+  font-weight: 600; font-size: .95rem;
+}
+button:hover, .btn:hover { filter: brightness(1.1); text-decoration: none; }
+button.secondary, .btn.secondary { background: var(--panel-2); color: var(--text); }
+button.danger, .btn.danger { background: var(--danger); color: #fff; }
+button.link {
+  background: none; color: var(--accent); padding: 0; font-weight: 400;
+}
+
+.grid {
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.card {
+  background: var(--panel); border: 1px solid var(--panel-2);
+  border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+}
+.card .thumb {
+  aspect-ratio: 4 / 3; background: #0e1013 center/cover no-repeat;
+  display: flex; align-items: center; justify-content: center; color: var(--muted);
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .body { padding: .75rem .9rem; }
+.card .body h3 { margin: 0 0 .25rem; font-size: 1rem; }
+
+.badge {
+  display: inline-block; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .04em; padding: .15rem .45rem; border-radius: 999px;
+  background: var(--panel-2); color: var(--muted); margin-left: .35rem;
+}
+.badge.pending { background: #4a3a12; color: #f0c674; }
+.badge.rejected { background: #4a1e20; color: #f19ea1; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--panel-2); }
+th { color: var(--muted); font-size: .85rem; font-weight: 600; }
+
+.photo-view img {
+  max-width: 100%; max-height: 78vh; display: block; margin: 0 auto;
+  border-radius: var(--radius); background: #000;
+}
+.narrow { max-width: 420px; }
+.stats { display: flex; gap: 1rem; flex-wrap: wrap; }
+.stat {
+  background: var(--panel-2); border-radius: var(--radius);
+  padding: .9rem 1.2rem; min-width: 120px;
+}
+.stat .n { font-size: 1.6rem; font-weight: 700; display: block; }

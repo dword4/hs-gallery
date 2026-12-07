@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+{% include "admin/_nav.html" %}
+
+<div class="panel">
+  <h2>Waiting for approval <span class="badge">{{ pending_users|length }}</span></h2>
+  {% if not pending_users %}
+    <p class="muted">No accounts are waiting for approval.</p>
+  {% else %}
+    <p class="muted">These accounts cannot sign in until you approve them.</p>
+    <table>
+      <thead><tr><th>User</th><th>Registered</th><th></th></tr></thead>
+      <tbody>
+      {% for user in pending_users %}
+        <tr>
+          <td>{{ user.username }}</td>
+          <td class="muted">{{ user.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td>
+          <td style="text-align:right">
+            <form method="post" action="{{ url_for('admin.user_update', user_id=user.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="approve">
+              <button type="submit">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.user_update', user_id=user.id) }}" class="inline"
+                  onsubmit="return confirm('Delete the pending account {{ user.username }}?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="delete">
+              <button class="danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Galleries</th>
+              <th>Reset password</th><th></th></tr></thead>
+    <tbody>
+    {% for user in users %}
+      <tr>
+        <td>{{ user.username }}</td>
+        <td>
+          {{ 'admin' if user.is_admin else 'member' }}
+          <form method="post" action="{{ url_for('admin.user_update', user_id=user.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="toggle_admin">
+            <button class="link" type="submit">({{ 'demote' if user.is_admin else 'promote' }})</button>
+          </form>
+        </td>
+        <td>
+          {% if user.is_admin %}
+            approved
+          {% elif user.is_approved %}
+            approved
+            <form method="post" action="{{ url_for('admin.user_update', user_id=user.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="revoke">
+              <button class="link" type="submit">(revoke)</button>
+            </form>
+          {% else %}
+            <span class="badge pending">pending</span>
+            <form method="post" action="{{ url_for('admin.user_update', user_id=user.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="approve">
+              <button class="link" type="submit">(approve)</button>
+            </form>
+          {% endif %}
+        </td>
+        <td>{{ user.galleries.count() }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.user_update', user_id=user.id) }}" class="row">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="password">
+            <input type="password" name="password" placeholder="new password" style="max-width:180px">
+            <button class="secondary" type="submit">Set</button>
+          </form>
+        </td>
+        <td style="text-align:right">
+          <form method="post" action="{{ url_for('admin.user_update', user_id=user.id) }}" class="inline"
+                onsubmit="return confirm('Delete {{ user.username }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete">
+            <button class="danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel narrow">
+  <h2>Add a user</h2>
+  <form method="post" action="{{ url_for('admin.user_create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="new_username">Username</label>
+    <input id="new_username" type="text" name="username" required>
+    <label for="new_password">Password</label>
+    <input id="new_password" type="password" name="password" required>
+    <label class="checkbox"><input type="checkbox" name="is_admin"> Administrator</label>
+    <p class="muted" style="font-size:.85rem">Accounts you create here are approved immediately.</p>
+    <p><button type="submit">Create user</button></p>
+  </form>
+</div>
+{% endblock %}

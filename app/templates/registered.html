@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Account pending approval{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <h1>Thanks, {{ username }}!</h1>
+  <p>
+    Your account has been created, but an administrator has to approve it before
+    you can sign in.
+  </p>
+  <p class="muted">
+    Please contact the site administrator and ask them to approve the account
+    <strong>{{ username }}</strong>. Once it is approved you can sign in with the
+    password you just chose, and upload photos or create your own galleries.
+  </p>
+  <p><a class="btn" href="{{ url_for('galleries.index') }}">Browse galleries</a>
+     <a class="btn secondary" href="{{ url_for('auth.login') }}">Go to sign in</a></p>
+</div>
+{% endblock %}

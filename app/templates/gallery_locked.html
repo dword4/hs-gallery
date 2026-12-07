@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ gallery.name }} &middot; {{ settings.site_title }}{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <h1>&#128274; {{ gallery.name }}</h1>
+  <p class="muted">This gallery is password protected.</p>
+  <form method="post" action="{{ url_for('galleries.unlock', slug=gallery.slug) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="password">Gallery password</label>
+    <input id="password" type="password" name="password" autofocus required>
+    <p><button type="submit">Unlock</button></p>
+  </form>
+</div>
+{% endblock %}

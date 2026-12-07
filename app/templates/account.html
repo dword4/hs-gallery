@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<h1>{{ current_user.username }}</h1>
+<p class="muted">
+  {{ 'Administrator' if current_user.is_admin else 'Member' }} &middot;
+  joined {{ current_user.created_at.strftime('%Y-%m-%d') }}
+</p>
+
+<div class="panel narrow">
+  <h2>Change password</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="current_password">Current password</label>
+    <input id="current_password" type="password" name="current_password" required>
+    <label for="new_password">New password</label>
+    <input id="new_password" type="password" name="new_password" required>
+    <label for="confirm">Confirm new password</label>
+    <input id="confirm" type="password" name="confirm" required>
+    <p><button type="submit">Update password</button></p>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Your galleries</h2>
+  <table>
+    <tbody>
+    {% for gallery in current_user.galleries %}
+      <tr>
+        <td><a href="{{ url_for('galleries.gallery', slug=gallery.slug) }}">{{ gallery.name }}</a></td>
+        <td><span class="badge">{{ gallery.visibility_label }}</span></td>
+        <td style="text-align:right">
+          <a href="{{ url_for('galleries.edit', slug=gallery.slug) }}">settings</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td class="muted">You have not created any galleries yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if current_user.shared_galleries.count() %}
+<div class="panel">
+  <h2>Shared with you</h2>
+  <table>
+    <tbody>
+    {% for gallery in current_user.shared_galleries %}
+      <tr><td><a href="{{ url_for('galleries.gallery', slug=gallery.slug) }}">{{ gallery.name }}</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

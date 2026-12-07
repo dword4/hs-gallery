@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ photo.title or photo.original_name }}{% endblock %}
+{% block content %}
+<div class="spread">
+  <div>
+    <h1>{{ photo.title or photo.original_name }}
+      {% if photo.status != 'approved' %}
+        <span class="badge {{ photo.status }}">{{ photo.status }}</span>
+      {% endif %}
+    </h1>
+    <p class="muted">
+      in <a href="{{ url_for('galleries.gallery', slug=photo.gallery.slug) }}">{{ photo.gallery.name }}</a>
+      &middot; by {{ photo.credit }}
+      &middot; {{ photo.uploaded_at.strftime('%Y-%m-%d %H:%M') }} UTC
+    </p>
+  </div>
+  <div class="row">
+    {% if prev %}<a class="btn secondary" href="{{ url_for('galleries.photo', photo_id=prev.id) }}">&larr; Prev</a>{% endif %}
+    {% if next %}<a class="btn secondary" href="{{ url_for('galleries.photo', photo_id=next.id) }}">Next &rarr;</a>{% endif %}
+  </div>
+</div>
+
+<div class="photo-view panel">
+  <a href="{{ url_for('galleries.photo_file', photo_id=photo.id) }}">
+    <img src="{{ url_for('galleries.photo_file', photo_id=photo.id) }}"
+         alt="{{ photo.title or photo.original_name }}">
+  </a>
+  {% if photo.description %}<p>{{ photo.description }}</p>{% endif %}
+</div>
+
+{% if can_manage(photo.gallery) %}
+  <div class="panel row">
+    {% if photo.status != 'approved' %}
+      <form method="post" action="{{ url_for('galleries.photo_moderate', photo_id=photo.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button name="decision" value="approve">Approve</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('galleries.photo_moderate', photo_id=photo.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="secondary" name="decision" value="reject">Hide (reject)</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('galleries.photo_delete', photo_id=photo.id) }}"
+          class="inline" onsubmit="return confirm('Delete this photo permanently?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('galleries.gallery', slug=photo.gallery.slug) }}">
+      <button class="danger" type="submit">Delete</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit ' + gallery.name if gallery else 'New gallery' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Gallery settings' if gallery else 'New gallery' }}</h1>
+
+<div class="panel">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Name</label>
+    <input id="name" type="text" name="name" maxlength="120" required
+           value="{{ gallery.name if gallery else '' }}">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description">{{ gallery.description if gallery else '' }}</textarea>
+
+    <label for="visibility">Visibility</label>
+    <select id="visibility" name="visibility">
+      <option value="public" {{ 'selected' if gallery and gallery.visibility == 'public' }}>
+        Public &mdash; listed and open to everyone
+      </option>
+      <option value="password" {{ 'selected' if gallery and gallery.visibility == 'password' }}>
+        Private &mdash; listed, but contents need a password
+      </option>
+      <option value="hidden" {{ 'selected' if gallery and gallery.visibility == 'hidden' }}>
+        Hidden &mdash; unlisted; open to anyone with the link, plus the access list
+      </option>
+    </select>
+
+    <label for="password">Gallery password
+      <span class="muted">(only used for private galleries{% if gallery and gallery.password_hash %}; leave blank to keep the current one{% endif %})</span>
+    </label>
+    <input id="password" type="password" name="password" autocomplete="new-password">
+
+    <label class="checkbox" style="margin-top:1rem">
+      <input type="checkbox" name="allow_anonymous_uploads"
+             {{ 'checked' if gallery and gallery.allow_anonymous_uploads }}>
+      Accept uploads from visitors without an account
+    </label>
+    <p class="muted" style="font-size:.85rem">
+      Lets anyone who can see this gallery upload to it, even when the site is set to
+      &ldquo;signed-in users only&rdquo;. Uploads from visitors without an account always
+      wait in the admin review queue before they become visible.
+    </p>
+
+    <p class="row">
+      <button type="submit">{{ 'Save changes' if gallery else 'Create gallery' }}</button>
+      <a class="btn secondary" href="{{ url_for('galleries.gallery', slug=gallery.slug) if gallery else url_for('galleries.index') }}">Cancel</a>
+    </p>
+  </form>
+</div>
+
+{% if gallery %}
+<div class="panel">
+  <h2>Access list</h2>
+  <p class="muted">
+    These users always see this gallery, even when it is hidden, and never need the password.
+    The admin always has access.
+  </p>
+  <table>
+    <tbody>
+    {% for user in gallery.allowed_users %}
+      <tr>
+        <td>{{ user.username }}{% if user.is_admin %} <span class="badge">admin</span>{% endif %}</td>
+        <td style="text-align:right">
+          <form method="post" action="{{ url_for('galleries.access', slug=gallery.slug) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="remove">
+            <input type="hidden" name="username" value="{{ user.username }}">
+            <button class="link" type="submit">remove</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td class="muted">Nobody added yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <form method="post" action="{{ url_for('galleries.access', slug=gallery.slug) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add">
+    <label for="username">Add a user by name</label>
+    <div class="row">
+      <input id="username" type="text" name="username" list="all-users" required style="max-width:260px">
+      <button type="submit">Add</button>
+    </div>
+    <datalist id="all-users">
+      {% for user in users or [] %}<option value="{{ user.username }}">{% endfor %}
+    </datalist>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Share link</h2>
+  <p><code>{{ url_for('galleries.gallery', slug=gallery.slug, _external=True) }}</code></p>
+</div>
+
+<div class="panel">
+  <h2>Danger zone</h2>
+  <form method="post" action="{{ url_for('galleries.delete', slug=gallery.slug) }}"
+        onsubmit="return confirm('Delete this gallery and all of its photos?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="danger" type="submit">Delete gallery and all photos</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

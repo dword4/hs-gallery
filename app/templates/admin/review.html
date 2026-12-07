@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+{% include "admin/_nav.html" %}
+
+{% if not photos %}
+  <div class="panel"><p>Nothing is waiting for review.</p></div>
+{% else %}
+<form method="post" action="{{ url_for('admin.review_bulk') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row" style="margin-bottom:1rem">
+    <button name="decision" value="approve">Approve selected</button>
+    <button class="secondary" name="decision" value="reject">Reject selected</button>
+    <button class="danger" name="decision" value="delete"
+            onclick="return confirm('Delete the selected photos permanently?')">Delete selected</button>
+  </div>
+  <div class="grid">
+    {% for photo in photos %}
+      <div class="card">
+        <a class="thumb" href="{{ url_for('galleries.photo', photo_id=photo.id) }}">
+          <img src="{{ url_for('galleries.photo_thumb', photo_id=photo.id) }}" alt="">
+        </a>
+        <div class="body">
+          <label class="checkbox">
+            <input type="checkbox" name="photo_ids" value="{{ photo.id }}">
+            select
+          </label>
+          <div style="font-size:.9rem">{{ photo.title or photo.original_name }}</div>
+          <div class="muted" style="font-size:.8rem">
+            {{ photo.gallery.name }} &middot; by {{ photo.credit }}<br>
+            {{ photo.uploaded_at.strftime('%Y-%m-%d %H:%M') }} UTC
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</form>
+{% endif %}
+{% endblock %}
