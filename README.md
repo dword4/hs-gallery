@@ -4,6 +4,22 @@ A small self-hosted photo gallery (Flask + SQLite). Visitors can upload without 
 account, or sign in for their own galleries; the admin controls who may upload and
 whether uploads are reviewed before they go live.
 
+## Full Disclosure
+
+Yes this was made with AI because the gallery I had been using for one-off instances
+decided to implement a bunch of dumb features and head down a road I didn't care for. 
+Instead of spending hours testing other versions of other projects I set Claude to building
+what I wanted without any other nonsense.  I very well could have written this from
+scratch if I had the spare time and inclination, but this perfectly fit the use of AI
+and gives me something I can rely on not falling prey to enshitification, begging for money,
+injecting ads or otherwise doing things that make me avoid a project like the plague.
+
+That all out of the way if you want to submit a PR go right ahead, I will review it and if it 
+works I will most likely merge it.  This is an open invitation to folks who may be intimiated
+by more established projects, its the perfect spot for cutting your teeth on a project where
+nobody is going to rip your head off.
+
+
 ## Run it
 
 ```bash
