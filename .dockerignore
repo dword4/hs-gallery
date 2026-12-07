@@ -1,0 +1,12 @@
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.python-version
+.env
+.git
+instance
+hsdev
+tests
+Dockerfile
+docker-compose.yml
+.dockerignore
